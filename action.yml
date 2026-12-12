@@ -1,0 +1,19 @@
+name: checkout-auth
+description: Configure git authentication so actions/checkout works on self-hosted runners behind a proxy
+inputs:
+  token:
+    description: GitHub token for checkout
+    required: false
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GIT_CONFIG_COUNT: "1"
+        GIT_CONFIG_KEY_0: http.https://github.com/.extraheader
+        GIT_CONFIG_VALUE_0: "AUTHORIZATION: bearer ${{ inputs.token }}"
+      run: |
+        echo "GIT_CONFIG_COUNT=$GIT_CONFIG_COUNT" >> "$GITHUB_ENV"
+        echo "GIT_CONFIG_KEY_0=$GIT_CONFIG_KEY_0" >> "$GITHUB_ENV"
+        echo "GIT_CONFIG_VALUE_0=$GIT_CONFIG_VALUE_0" >> "$GITHUB_ENV"
